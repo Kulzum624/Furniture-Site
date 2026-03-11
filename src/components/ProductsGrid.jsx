@@ -1,12 +1,13 @@
 import { Link, useLoaderData } from 'react-router-dom';
 import { formatPrice } from '../services/api';
 
-const ProductsGrid = () => {
-  const { products } = useLoaderData();
+const ProductsGrid = ({ products }) => {
+  const loaderData = useLoaderData();
+  const items = products || (loaderData && loaderData.products) || [];
 
   return (
     <div className='pt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
-      {products.map((product) => {
+      {items.map((product) => {
         const { title, price, image } = product.attributes;
         const dollarsAmount = formatPrice(price);
 

@@ -1,15 +1,46 @@
-import { Form, useLoaderData, Link } from 'react-router-dom';
+import { useState } from 'react';
 import FormInput from '../ui/FormInput';
 import FormSelect from '../ui/FormSelect';
 import FormRange from '../ui/FormRange';
 import FormCheckbox from '../ui/FormCheckbox';
 
-const Filters = () => {
-  const { meta, params } = useLoaderData();
-  const { search, company, category, shipping, order, price } = params;
+const Filters = ({ filters, applyFilters, meta }) => {
+  const { search, company, category, shipping, order, price } = filters;
+  const [resetKey, setResetKey] = useState(0);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const newFilters = {
+      search: formData.get('search') || '',
+      category: formData.get('category') || 'all',
+      company: formData.get('company') || 'all',
+      order: formData.get('order') || 'a-z',
+      price: parseInt(formData.get('price')) || 100000,
+      shipping: formData.get('shipping') === 'on',
+    };
+    applyFilters(newFilters);
+  };
+
+  const handleReset = (e) => {
+    e.preventDefault();
+    setResetKey((prev) => prev + 1);
+    applyFilters({
+      search: '',
+      category: 'all',
+      company: 'all',
+      order: 'a-z',
+      price: 100000,
+      shipping: false,
+    });
+  };
 
   return (
-    <Form className='bg-base-200 rounded-md px-8 py-4 grid gap-x-4 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-center'>
+    <form
+      key={resetKey}
+      onSubmit={handleSubmit}
+      className='bg-base-200 rounded-md px-8 py-4 grid gap-x-4 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-center'
+    >
       <FormInput
         type='search'
         label='search product'
@@ -53,10 +84,10 @@ const Filters = () => {
       <button type='submit' className='btn btn-primary btn-sm'>
         search
       </button>
-      <Link to='/products' className='btn btn-accent btn-sm'>
+      <button type='button' onClick={handleReset} className='btn btn-accent btn-sm'>
         reset
-      </Link>
-    </Form>
+      </button>
+    </form>
   );
 };
 export default Filters;
